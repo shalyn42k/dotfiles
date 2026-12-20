@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Which serpantinum this rig talks to.
+#
+# quickshell finds a running shell by the path of its Shell.qml, so the CLI that
+# sends a command has to come from the SAME copy that runs the shell — otherwise
+# `msg toggle …` gets "No running instances" and the key does nothing, silently
+# (2026-11-23: every contract bind died after the upstream updater moved the live
+# shell to ~/.local/share/serpantinum 2.5.2 while the actions still called the
+# vendored 2.3.3 in shell/; 2026-12-19: it happened again when 2.7.4 moved the
+# CLI from bin/ to current/bin/, and this wrapper fell back to the vendored copy).
+#
+# Prefer the upstream install (it's what `serpantinum update` keeps current and
+# what /usr/local/bin + ~/.local/bin point at), fall back to the vendored copy.
+# Called as `serpantinum` or, through the symlink next to it, `serpantinumd`.
+set -u
+name="$(basename "$0")"
+rig="$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")"
+home="${SERPANTINUM_HOME:-$HOME/.local/share/serpantinum}"
+
+# The upstream install: current/bin since 2.7 (versions/<v>/ behind a link),
+# bin/ before it. Its CLI finds its own src/ through the link, and that resolved
+# path is the one the running shell is known by, so don't pin SERPANTINUM_DIR.
+for cli in "$home/current/bin/$name" "$home/bin/$name"; do
+    if [[ -x "$cli" ]]; then
+        unset SERPANTINUM_DIR
+        exec "$cli" "$@"
+    fi
+done
+
+# The vendored copy. Its CLI trusts an inherited SERPANTINUM_DIR over its own
+# location; pin it to this copy so the two never mix.
+if [[ -x "$rig/shell/bin/$name" ]]; then
+    export SERPANTINUM_DIR="$rig/shell/src"
+    exec "$rig/shell/bin/$name" "$@"
+fi
+
+notify-send -u critical "serpantinum" "no $name: neither $home nor $rig/shell" 2>/dev/null
+echo "$name: not found" >&2
+exit 127
