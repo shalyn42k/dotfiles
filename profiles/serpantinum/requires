@@ -1,0 +1,9 @@
+# What the serpantinum rig needs. Read by `rigger check serpantinum`.
+# <kind> <value> | <how to get it> | <what breaks without it>
+
+!bin  quickshell                 | sudo pacman -S quickshell | the shell doesn't start
+file ~/.local/share/serpantinum/current/bin/serpantinum | install serpantinum with its own installer | the rig falls back to the old vendored shell
+font JetBrains Mono              | sudo pacman -S ttf-jetbrains-mono | the shell's text falls back to another font
+bin  matugen                     | sudo pacman -S matugen | apps don't follow the wallpaper's colours
+file /usr/share/themes/adw-gtk3-dark | sudo pacman -S adw-gtk-theme | GTK apps lose the rig's theme
+bin  cliphist                    | sudo pacman -S cliphist | no clipboard history

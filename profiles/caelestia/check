@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# The caelestia shell is two halves that must be the same version: the QML in
+# ~/.config/quickshell/caelestia and the plugin built from the shell submodule.
+# When they drift apart the shell starts but images, wallpapers and tray icons
+# don't load. See plugin-build.md. Read by `rigger check caelestia`.
+set -u
+rig="$1"
+src="$rig/shell"
+qml="$HOME/.config/quickshell/caelestia"
+build="${CAELESTIA_PLUGIN_BUILD:-$HOME/.cache/caelestia-plugin-build}"
+how="rebuild and install the plugin, see plugin-build.md"
+
+[[ -d "$src/.git" || -f "$src/.git" ]] || { echo "need the shell submodule is not checked out | git submodule update --init profiles/caelestia/shell"; exit 0; }
+head="$(git -C "$src" rev-parse HEAD 2>/dev/null)"
+
+# The plugin was built from the submodule's commit.
+built="$(sed -n 's/^GIT_REVISION:[A-Z]*=//p' "$build/CMakeCache.txt" 2>/dev/null)"
+if [[ -z "$built" ]]; then
+    echo "need no plugin build found in $build | $how | can't tell which version the plugin is"
+elif [[ "$built" != "$head" ]]; then
+    echo "need the plugin was built from ${built:0:8}, the shell is at ${head:0:8} | $how | images, wallpapers and tray icons may not load"
+fi
+
+# What is installed is what was built.
+if [[ -d "$build/qml/Caelestia" ]]; then
+    while IFS= read -r -d '' f; do
+        rel="${f#"$build/qml/Caelestia/"}"
+        cmp -s "$f" "/usr/lib/qt6/qml/Caelestia/$rel" || {
+            echo "need the installed plugin is not the one last built ($rel differs) | sudo cmake --install $build | images, wallpapers and tray icons may not load"
+            break
+        }
+    done < <(find "$build/qml/Caelestia" -name '*.qmltypes' -print0)
+fi
+
+# The QML is the submodule's.
+for d in components modules services utils; do
+    if ! diff -rq "$src/$d" "$qml/$d" >/dev/null 2>&1; then
+        echo "need the QML in $qml differs from the shell at ${head:0:8} ($d/) | copy the submodule's QML there, see plugin-build.md | the shell may fail to load parts of itself"
+        break
+    fi
+done
+exit 0

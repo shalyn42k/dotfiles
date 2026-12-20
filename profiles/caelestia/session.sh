@@ -8,7 +8,11 @@ set -u
 QS_SYS="/usr/bin/qs"
 case "${1:-}" in
     start)
-        "$QS_SYS" -c caelestia -d
+        # Сам шелл здесь НЕ запускаем: он уже есть в автозапуске рига
+        # (`qs -c caelestia`), и rigger держит его в scope, который гасит на
+        # следующем переключении. Второй `qs -d` отсюда каждый раз падал (один
+        # экземпляр уже поднят), красил стадию daemons в fail, а если бы
+        # поднялся — жил бы вне scope rigger.
         "$HOME/.local/bin/kbd-theme-sync" &
         ;;
     stop)

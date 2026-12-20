@@ -1,0 +1,18 @@
+# What the caelestia rig needs. Read by `rigger check caelestia`.
+# <kind> <value> | <how to get it> | <what breaks without it>
+
+!bin  qs                         | sudo pacman -S quickshell | the shell doesn't start
+!file ~/.config/quickshell/caelestia/shell.qml | copy the shell's QML there, see plugin-build.md | the shell doesn't start
+!libs /usr/lib/qt6/qml/Caelestia  | rebuild the plugin, see plugin-build.md | the shell doesn't start
+
+font Rubik                       | paru -S ttf-rubik-vf | the shell's text falls back to another font
+font CaskaydiaCove NF            | sudo pacman -S ttf-cascadia-code-nerd | the shell's monospace text falls back
+font Material Symbols Rounded    | sudo pacman -S ttf-material-symbols-variable | icons show as boxes
+
+bin  caelestia                   | sudo pacman -S caelestia-cli | wallpaper and scheme commands fail
+bin  matugen                     | sudo pacman -S matugen | apps don't follow the wallpaper's colours
+file /usr/lib/polkit-kde-authentication-agent-1 | sudo pacman -S polkit-kde-agent | no password prompts
+file /usr/share/themes/adw-gtk3-dark | sudo pacman -S adw-gtk-theme | GTK apps lose the rig's theme
+file /usr/share/icons/Papirus-Dark | sudo pacman -S papirus-icon-theme | apps lose their icons
+bin  cliphist                    | sudo pacman -S cliphist | no clipboard history
+bin  gammastep                   | sudo pacman -S gammastep | no night light

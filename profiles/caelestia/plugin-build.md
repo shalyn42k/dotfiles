@@ -25,8 +25,9 @@
 ```bash
 cd ~/dotfiles/profiles/caelestia/shell
 git checkout "$(git -C ~/dotfiles ls-tree HEAD profiles/caelestia/shell | awk '{print $3}')"
-cmake -S . -B ~/.cache/caelestia-plugin-build -G Ninja \
+cmake --fresh -S . -B ~/.cache/caelestia-plugin-build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DGIT_REVISION="$(git rev-parse HEAD)" \
     -DENABLE_MODULES='extras;plugin' \
     -DCMAKE_INSTALL_PREFIX=/ \
     -DINSTALL_LIBDIR=usr/lib/caelestia \
@@ -35,6 +36,9 @@ cmake -S . -B ~/.cache/caelestia-plugin-build -G Ninja \
 cmake --build ~/.cache/caelestia-plugin-build
 sudo cmake --install ~/.cache/caelestia-plugin-build
 ```
+
+`-DGIT_REVISION` записывает коммит в `CMakeCache.txt` сборки: по нему
+`rigger check caelestia` сверяет, из какой версии собран плагин.
 
 ## Проверить
 
